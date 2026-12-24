@@ -42,17 +42,34 @@ async function partner(name, width, colorScheme) {
     const req = route.request(),
       path = new URL(req.url()).pathname;
     if (path.startsWith("/auth/")) {
-      const result = path.endsWith("verify")
-        ? {
-            user,
-            access_token: crypto.randomUUID(),
-            refresh_token: crypto.randomUUID(),
-            expires_in: 3600,
-            token_type: "bearer",
-          }
-        : path.endsWith("/user")
-          ? user
-          : {};
+      const passwordGrant =
+        path.endsWith("/token") &&
+        new URL(req.url()).searchParams.get("grant_type") === "password";
+      const signup = path.endsWith("/signup");
+      if (signup || passwordGrant) {
+        const body = req.postDataJSON();
+        if (
+          body.email !== user.email ||
+          body.password !== " sample-password "
+        ) {
+          return route.fulfill({
+            status: 400,
+            json: { error: "invalid_grant", message: "Invalid credentials" },
+          });
+        }
+      }
+      const result =
+        signup || passwordGrant
+          ? {
+              user,
+              access_token: crypto.randomUUID(),
+              refresh_token: crypto.randomUUID(),
+              expires_in: 3600,
+              token_type: "bearer",
+            }
+          : path.endsWith("/user")
+            ? user
+            : {};
       return route.fulfill({ json: result });
     }
     const f = path.split("/").pop(),
@@ -84,10 +101,24 @@ async function partner(name, width, colorScheme) {
   await click(p, "Continue");
   await click(p, "Continue without encryption");
   await click(p, "Our Wallet");
+  await expect(button(p, "Sign in")).toBeVisible();
+  await shot(p, "password-" + colorScheme);
+  if (colorScheme === "light") {
+    await click(p, "Forgot password?");
+    await p.getByLabel("Email", { exact: true }).fill(user.email);
+    await click(p, "Send reset link");
+    await expect(p.getByRole("status")).toContainText("reset link");
+    await click(p, "Back to sign in");
+  }
+  if (colorScheme === "dark") await click(p, "Create account");
   await p.getByLabel("Email", { exact: true }).fill(user.email);
-  await click(p, "Send email code");
-  await p.getByLabel("One-time code").fill("123456");
-  await click(p, "Verify code");
+  if (colorScheme === "light") {
+    await p.locator("[name=password]").fill("wrong-password");
+    await click(p, "Sign in");
+    await expect(p.getByRole("alert")).toContainText("Unable to sign in");
+  }
+  await p.locator("[name=password]").fill(" sample-password ");
+  await click(p, colorScheme === "dark" ? "Create account" : "Sign in");
   await p.getByLabel("Partner-visible display name").fill(name);
   await click(p, "Save display name");
   await expect(p.getByText("Connect with one partner")).toBeVisible();

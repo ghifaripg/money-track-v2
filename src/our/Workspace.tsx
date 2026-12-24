@@ -1,7 +1,8 @@
+import { Password, resetting } from "./Password";
 import { useCallback, useEffect, useState } from "react";
 import { UsersRound, ShieldCheck, LockKeyhole, UserRound } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { currencies, ensure, type Data } from "../domain";
+import { currencies, type Data } from "../domain";
 import { Form, get, Select } from "../ui";
 import type { Key } from "../storage";
 import type { Commit } from "../main";
@@ -41,7 +42,7 @@ export function Switcher({
   );
 }
 export const startShared = () =>
-  !!invitation || sessionStorage.getItem("our-mode") === "on";
+  resetting || !!invitation || sessionStorage.getItem("our-mode") === "on";
 export function Workspace({
   local,
   exit,
@@ -50,7 +51,7 @@ export function Workspace({
   exit: (s?: string) => void;
 }) {
   const [actor, user] = useState<string>(),
-    [email, sent] = useState(""),
+    [recover, setRecover] = useState(resetting),
     [error, fail] = useState(""),
     [account, set] = useState<Account>(),
     [target, open] = useState(""),
@@ -130,6 +131,10 @@ export function Workspace({
           <button onClick={() => exit()}>Return to Personal</button>
           {actor && <button onClick={logout}>Sign out</button>}
         </section>
+      ) : recover && cloud ? (
+        <section className="surface pad">
+          <Password onReset={() => setRecover(false)} />
+        </section>
       ) : actor && account && target ? (
         <Shared
           key={actor + target}
@@ -160,68 +165,7 @@ export function Workspace({
             ) : actor === undefined ? (
               "Checking session…"
             ) : !actor ? (
-              <>
-                <h2>
-                  {email ? "Check your email" : "Sign in or create an account"}
-                </h2>
-                <p>
-                  Your PIN stays on this device. Only your account email goes to
-                  Supabase when you request a code.
-                </p>
-                {!email ? (
-                  <Form
-                    label="Send email code"
-                    submit={async (f) => {
-                      const email = get(f, "email");
-                      const { error } = await cloud!.auth.signInWithOtp({
-                        email,
-                      });
-                      ensure(
-                        !error,
-                        "Could not send a code. Check your email address or try again later.",
-                      );
-                      sent(email);
-                    }}
-                  >
-                    <label>
-                      Email
-                      <input
-                        required
-                        type="email"
-                        autoComplete="email"
-                        name="email"
-                      />
-                    </label>
-                  </Form>
-                ) : (
-                  <>
-                    <Form
-                      label="Verify code"
-                      submit={async (f) => {
-                        const { error } = await cloud!.auth.verifyOtp({
-                          email,
-                          token: get(f, "code"),
-                          type: "email",
-                        });
-                        ensure(!error, "Invalid or expired code.");
-                      }}
-                    >
-                      <label>
-                        One-time code
-                        <input
-                          autoComplete="one-time-code"
-                          inputMode="numeric"
-                          name="code"
-                          required
-                        />
-                      </label>
-                    </Form>
-                    <button onClick={() => sent("")}>
-                      Use another email or resend
-                    </button>
-                  </>
-                )}
-              </>
+              <Password onReset={() => setRecover(false)} />
             ) : !account ? (
               <button onClick={() => location.reload()}>
                 Retry connection
