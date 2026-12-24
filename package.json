@@ -1,0 +1,64 @@
+{
+  "name": "personal-tracker",
+  "version": "2.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "vitest run tests/unit.test.ts tests/ui.test.tsx tests/our.test.ts && node supabase/tests/book.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "e2e": "playwright test",
+    "test:pair": "node supabase/tests/pair.mjs",
+    "check": "tsc --noEmit && eslint src tests"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "date-fns": "^4.4.0",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "react-router-dom": "^7.18.8",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^9.39.5",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.3.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^7.3.8",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "15.0.10"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+node_modules
+dist
+test-results
+playwright-report
+*.local
+debug-results
+*.log
+phase2-results
+
+.env
+.env.*
+!.env.example

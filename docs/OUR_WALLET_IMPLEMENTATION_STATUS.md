@@ -1,0 +1,30 @@
+# Our Wallet 2.0 implementation status
+
+Local integration build. Production release is pending. The deployed site was not changed. Read the [architecture](OUR_WALLET_ARCHITECTURE.md) and [setup, migration and rollback guide](OUR_WALLET_MIGRATION_PLAN.md) before staging.
+
+| Phase | Shipped locally and preservation boundary | Evidence and remaining work |
+| --- | --- | --- |
+| 0. Audit | Inspected README, AGENTS, source, tests, docs and Vite PWA. Wrote three Our Wallet documents and conventions. No journal migration. | Baseline check, 17 tests, build and 12 browser cases passed. No server credentials available. |
+| 1. Foundation | Workspace.tsx, Dashboard, cloud.ts and migration 001 add optional OTP, profiles, invitations, two seats, switcher and membership RLS. No private records sent for sign-in. | Local SQL role tests and simulated sign-in passed. Configure email codes, allowed URLs, publishable key and revision publication in staging. |
+| 2. Finance | Migration 002, domain.ts, Editor, Privacy and Shared implement the ledger, typed joint documents, splits, settlements, opt-in projections and local reconciliation. Journal schema unchanged. | SQL and Vitest cover balances, both sides of transfers and repayments, invalid references and overpayment. Explicit reconciliation uses private adjustments. Linked source editing remains disabled. |
+| 3. Sync | useBook, cloud and migration 002 provide account partitions, versioned operations, authorization refresh, receipts, conflict review, revision notifications and fallback polling. Separate Dexie queue. | Two Chromium contexts made conflicting offline edits, reconnected and discarded a proposal. Queue encryption and account isolation tested. Verify real Realtime, session expiry, crashes during writes and multiple tabs. |
+| 4. Planning | Shared goals, allocations, custom budgets, monthly/yearly bills, renewal history, paper calendar, activity, estimates, checklists, plans and recap use migration 002. Personal schedules unchanged. | Automated checks cover goal progress, split expense, scheduled anchors, duplicate renewal, two reserve actions and plan creation. Review recurring catch-up and shared calendar gestures on devices. |
+| 5. Privacy | Versions 001–003 enable live authorized exports, archive on leave and restoration from joint tombstones. Personal backups retain schema 2. | PostgreSQL denied outsider access, anonymous calls, view-only edits, repeated restore, expired or cancelled invites and writes after unlink. Personal fixture reopened and round-tripped through encrypted JSON. Verify actual provider grants, network failures and retention. |
+| 6. Release | Existing sage themes, safe-area layout, adaptive navigation, responsive controls and Workbox shell retained. Alternate Playwright port supported. No production migration or deployment. | Local commands below passed. Next run a staging pilot, review security, and test an installed iPhone PWA. |
+
+## Verification
+
+- npm run check passed TypeScript and ESLint. npm audit found zero known vulnerabilities.
+- npm test passed 22 Vitest cases and a PostgreSQL suite on PGlite. The harness supplies auth.users and auth.uid() and switches PostgreSQL roles. It executes the actual SQL migrations locally. This single embedded database serializes requests and cannot establish behavior under genuine parallel connections.
+- npm run build passed and generated a 13-entry PWA precache. Rollup removed two unsupported Zod purity annotations.
+- npm run e2e passed 14 runs across Chromium and WebKit using PREVIEW_PORT=24174. Port 4174 was occupied. Coverage includes Personal offline operation, vault, backup, ledger, recurring, calendar and switching back without cloud configuration.
+- npm run test:pair passed a two-context Chromium scenario using the Supabase JS client, simulated Auth and REST transport and the same PostgreSQL functions. It exercises invitation, wallet, split, partial repayment, goal allocations, plan creation, sharing, revocation, conflict review, export and leaving. Updates are explicitly refreshed. No live email, hosted API, Realtime, physical phone or production data was used.
+- Reviewed synthetic [light dashboard](screenshots/our-light.png), [dark repayment](screenshots/our-dark.png) and [split review](screenshots/our-split.png) plus the unconfigured screen in both browser engines.
+
+## Scope and release risks
+
+- The private fixture has five wallets, 100 transactions and three subscriptions. The baseline never had Personal budget or goal collections, full installment principal accounting or Personal CSV. Their migration could not be tested. Shared planning is separate.
+- The room currency and cycle are chosen at creation. Time zone is Asia/Jakarta. Shared budgets use explicit start and end dates. Recap compares spending with the previous period. Planning, debt and wallet cards show current state. Calendar filters use the responsible member. There are no cover uploads, custom avatars or push notifications.
+- Balance, individual transaction and recurring projections are manually refreshed copies. No bulk history grant, ongoing private feed or bidirectional wallet sync. Editing a copy never changes its source. New personal categories and unsupported private collections are outside sharing scope.
+- Session-only snapshots support offline viewing while unlocked. Reloading requires connectivity and fresh membership. Pending edits persist but totals exclude them until confirmed. Nobody can instantly invalidate information already copied offline. A pending queue must be drained before PIN rotation. Private adjustments need review on the primary journal after changes, deletion or restore. Locked contributions, repayments and generated renewals cannot be freely edited or deleted. Pause bills to stop future posting.
+- Recovery only revives unchanged, deleted joint versions retained on the current server. Keep independent backups. No independent security or accessibility audit has been performed. Validate limits, provider logging and scaling before real use. Full-book checks and snapshots suit small journals.

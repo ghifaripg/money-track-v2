@@ -1,0 +1,63 @@
+.estimate,
+.notice {
+  background: var(--soft);
+  border-radius: 20px;
+  padding: 20px;
+  margin: 14px 0;
+}
+.estimate h1,
+.planDetail h1 {
+  margin: 6px 0 18px;
+  font-size: clamp(29px, 8vw, 40px);
+}
+.estimate .row,
+.notice .row,
+.planDetail .row {
+  padding: 6px 0;
+}
+.alerts {
+  padding: 0 4px 12px;
+}
+.alerts summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.alerts summary span {
+  margin-left: auto;
+  background: var(--soft);
+  padding: 2px 9px;
+  border-radius: 24px;
+}
+.alerts button {
+  padding-inline: 0;
+}
+.compact {
+  width: auto;
+  max-width: 47%;
+  min-height: 44px;
+  background: var(--paper);
+  padding: 6px 10px;
+}
+.recurring .primary {
+  margin: 8px 0 14px;
+}
+.planDetail .actions {
+  justify-content: space-around;
+  border-block: 1px solid var(--line);
+}
+.price {
+  margin-bottom: 12px;
+}
+.planDetail summary .money {
+  float: right;
+}
+.planDetail .line {
+  margin-top: 8px;
+}
+.planDetail .line b {
+  font-size: 16px;
+}
+.planDetail .wide {
+  margin-top: 15px;
+}
