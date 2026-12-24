@@ -11,12 +11,23 @@ import {
 } from "./domain";
 const url = import.meta.env.VITE_SUPABASE_URL,
   key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// A reset link may open in a new tab. Keep actual sessions tab-scoped.
+const authStore = (name: string) =>
+  name.endsWith("-code-verifier") ? localStorage : sessionStorage;
 function connect() {
   if (!key || !/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1):/.test(url))
     return;
   try {
     return createClient(url, key, {
-      auth: { storage: sessionStorage, detectSessionInUrl: false },
+      auth: {
+        flowType: "pkce",
+        storage: {
+          getItem: (name) => authStore(name).getItem(name),
+          setItem: (name, value) => authStore(name).setItem(name, value),
+          removeItem: (name) => authStore(name).removeItem(name),
+        },
+        detectSessionInUrl: false,
+      },
       realtime: { logLevel: "error", logger: () => {} },
     });
   } catch {
